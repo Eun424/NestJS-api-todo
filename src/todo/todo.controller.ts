@@ -1,39 +1,43 @@
 import { CreateTodoDto } from './create-todo.dto';
-import { Controller, Get, Post, Patch, Delete, Param, Body } from '@nestjs/common';
+import { Controller, Get, Post, Patch, Delete, Param, Body, ValidationPipe } from '@nestjs/common';
 import { TodoService } from './todo.service';
-import { ValidationPipe } from '@nestjs/common';
 
-@Controller('todo') // This means all routes in this controller start with /todos
+@Controller('todos') // Base route: /todos
 export class TodoController {
-    constructor(private readonly todoService: TodoService) {}
-// @ - This is a decorator to alert NestJS that we are dealing with a class
-   @Post()
-createTodo(@Body(new ValidationPipe()) createTodoDto: CreateTodoDto) {
-  return this.todoService.create(createTodoDto.title); // Strict provisiion of a title. Installed the Validation package first before using it in my controller
-}
-   
+  constructor(private readonly todoService: TodoService) {}
 
-    @Get()
-    getAllTodos() {
-        return this.todoService.findAll();
-    }
+  // Create a new Todo
+  @Post()
+  async createTodo(
+    @Body(new ValidationPipe()) createTodoDto: CreateTodoDto
+  ) {
+    return await this.todoService.create(createTodoDto.title);
+  }
 
-    @Get(':id')
-    getTodoById(@Param('id') id: string) {
-        return this.todoService.findOne(Number(id));
-    }
+  // Get all Todos
+  @Get()
+  async getAllTodos() {
+    return await this.todoService.findAll();
+  }
 
-    @Patch(':id')
-    updateTodo(
-        @Param('id') id: string, 
-        @Body('completed') completed: boolean,
-    ) {
-        return this.todoService.update(Number(id) , completed);
-    }
+  // Get a single Todo by MongoDB _id
+  @Get(':id')
+  async getTodoById(@Param('id') id: string) {
+    return await this.todoService.findOne(id);
+  }
 
+  // Update a Todo's completed status
+  @Patch(':id')
+  async updateTodo(
+    @Param('id') id: string,
+    @Body('completed') completed: boolean
+  ) {
+    return await this.todoService.update(id, completed);
+  }
 
-    @Delete(':id')
-    deleteTodo(@Param('id') id: string) {
-        return this.todoService.delete(Number(id));
-    }
+  // Delete a Todo
+  @Delete(':id')
+  async deleteTodo(@Param('id') id: string) {
+    return await this.todoService.remove(id);
+  }
 }
